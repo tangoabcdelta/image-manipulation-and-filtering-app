@@ -34,3 +34,23 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Docker
+
+- **Build image:**
+
+```bash
+docker build -t image-manipulation-app .
+```
+
+- **Run container (maps local 3000 to container):**
+
+```bash
+docker run --rm -p 3000:3000 image-manipulation-app
+```
+
+Open http://localhost:3000 in your browser.
+
+Notes:
+- The Dockerfile uses a multi-stage build with `node:20-slim`. It installs dependencies, builds the Next.js app, and then copies the build output into a fresh runtime image.
+- If you want to run in development mode and mount your workspace, run with a volume and use `npm run dev` instead of `npm start`.
