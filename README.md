@@ -46,7 +46,7 @@ docker build -t image-manipulation-app .
 - **Run container (maps local 3000 to container):**
 
 ```bash
-docker run --rm -p 3000:3000 image-manipulation-app
+docker run --rm -p 3000:80 image-manipulation-app
 ```
 
 Open http://localhost:3000 in your browser.
@@ -54,3 +54,18 @@ Open http://localhost:3000 in your browser.
 Notes:
 - The Dockerfile uses a multi-stage build with `node:20-slim`. It installs dependencies, builds the Next.js app, and then copies the build output into a fresh runtime image.
 - If you want to run in development mode and mount your workspace, run with a volume and use `npm run dev` instead of `npm start`.
+
+Docker (nginx) notes:
+
+- The Dockerfile now uses `nginx` as the final image and serves a static export of the Next.js app. The build step runs `npm run build` and `npx next export` to produce an `out/` folder which is copied into nginx.
+- The container serves on port `80` inside the container; we map it to `3000` on the host in the example above.
+
+GitHub Actions:
+
+- A workflow file was added at `.github/workflows/docker-image.yml` which builds and pushes the Docker image to the GitHub Container Registry (`ghcr.io`) on pushes to `main`/`master`.
+- The workflow uses the automatically provided `GITHUB_TOKEN` to authenticate to GHCR. If you prefer Docker Hub, we can add an alternative workflow that uses Docker Hub credentials stored in repo secrets.
+
+Warnings & compatibility:
+
+- `next export` only supports fully static pages. If your app uses server-side features (API routes, server components that require runtime), `next export` will not work. In that case we can instead run a Node-based Next.js server behind nginx as a reverse proxy — tell me if you need that.
+

@@ -1,31 +1,24 @@
-# Multi-stage build for Next.js (uses slim Node images)
+# Multi-stage build: build with Node, export static files, serve with nginx
+
 FROM node:20-slim AS builder
-
 WORKDIR /app
 
-# Install dependencies (including dev deps needed for build)
+# Install dependencies required for build
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --silent
 
-# Copy source and build
+# Copy source and produce a static export
 COPY . .
-RUN npm run build
+# Build the Next.js app; then export static files to `out/`
+RUN npm run build && npx next export -o out
 
-# Production image
-FROM node:20-slim AS runner
-ENV NODE_ENV=production
-WORKDIR /app
+# Final image: nginx serves the exported static files
+FROM nginx:1.25-alpine AS runner
+COPY --from=builder /app/out /usr/share/nginx/html
 
-# Copy over built assets and production node_modules from builder
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules ./node_modules
+# Copy local nginx config if present (will overwrite default)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# If you have custom next config files, copy them too (no-op if missing)
-COPY --from=builder /app/next.config.mjs ./  
-COPY --from=builder /app/next.config.js ./  
+EXPOSE 80
 
-EXPOSE 3000
-
-CMD ["npm","start"]
+CMD ["nginx", "-g", "daemon off;"]
