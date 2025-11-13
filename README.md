@@ -49,9 +49,10 @@ docker build -t image-manipulation-app .
 docker run --rm -p 3000:80 image-manipulation-app
 ```
 
-Open http://localhost:3000 in your browser.
+Open <http://localhost:3000> in your browser.
 
 Notes:
+
 - The Dockerfile uses a multi-stage build with `node:20-slim`. It installs dependencies, builds the Next.js app, and then copies the build output into a fresh runtime image.
 - If you want to run in development mode and mount your workspace, run with a volume and use `npm run dev` instead of `npm start`.
 
@@ -68,4 +69,3 @@ GitHub Actions:
 Warnings & compatibility:
 
 - `next export` only supports fully static pages. If your app uses server-side features (API routes, server components that require runtime), `next export` will not work. In that case we can instead run a Node-based Next.js server behind nginx as a reverse proxy — tell me if you need that.
-
